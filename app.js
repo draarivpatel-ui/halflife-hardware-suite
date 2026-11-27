@@ -218,7 +218,6 @@
     const cal = M.calibration(M.shunt, M.currentLSB);
     const raw = M.currentRegister(amps, M.shunt, M.currentLSB);
     const busRaw = M.busRegister(bus);
-    const shuntV = M.decodeShunt(raw * M.shunt / M.currentLSB);
     const values = [
       ['Shunt drop', fmt(amps * M.shunt * 1000, 3) + ' mV'],
       ['Power', fmt(M.power(amps, bus), 3) + ' W'],
@@ -778,7 +777,7 @@
     once('w5', () => {
       $('opRow').innerHTML = S.ALU.OP_NAMES.map((n, i) => `<button data-op="${i}">${n}</button>`).join('');
       $('opRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { aluState.op = +b.dataset.op; renderALU(); }));
-      $('icSelect').innerHTML = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8'].map(x => `<button data-ic="${x}">${x}</button>`).join('');
+      $('icSelect').innerHTML = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9'].map(x => `<button data-ic="${x}">${x}</button>`).join('');
       $('icSelect').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { aluState.ic = b.dataset.ic; renderPins(); }));
       $('w5Verify').addEventListener('click', verifyAll);
       $('w5Random').addEventListener('click', () => { aluState.A = Math.floor(Math.random() * 16); aluState.B = Math.floor(Math.random() * 16); renderALU(); });
@@ -972,7 +971,7 @@
         const a = +g.dataset.a;
         $('labInaNote').textContent = 'Probe ' + fmt(a, 3) + ' A: shunt drop ' + fmt(a * sw.shunt * 1000, 1) +
           ' mV, dissipation ' + fmt(a * a * sw.shunt, 3) + ' W, bus power ' + fmt(a * sw.vbus, 3) + ' W, ' +
-          Math.round(a * sw.shunt / 40e-6) + ' counts' + (a * sw.shunt > 0.32 ? ' (ADC saturated)' : '') + '.';
+          Math.round(a / 40e-6) + ' counts' + (a * sw.shunt > 0.32 ? ' (ADC saturated)' : '') + '.';
       };
       g.addEventListener('click', note);
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); note(); } });

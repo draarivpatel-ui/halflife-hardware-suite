@@ -8,22 +8,30 @@
 
   // -------------------------------------------------------------------------
   // Week 1: BenchRail-INA. INA219 shunt and bus voltage register model.
-  // A 0.1 ohm shunt, PGA /8, 320 uV LSB, 4 mV bus LSB.
+  // A 0.1 ohm shunt, PGA /8 full scale, 10 uV shunt LSB, 4 mV bus LSB.
   // -------------------------------------------------------------------------
   Suite.BENCHRAIL = {
     shunt: 0.1,
     currentLSB: 40e-6,
     busLSB: 0.004,
-    calibration(shunt, lsb) { return Math.floor(0.04096 / (lsb * shunt)); },
+    calibration(shunt, lsb) {
+      if (!Number.isFinite(shunt) || shunt <= 0 || !Number.isFinite(lsb) || lsb <= 0) throw new RangeError('shunt and LSB must be positive finite numbers');
+      return Math.floor(0.04096 / (lsb * shunt));
+    },
     currentRegister(amps, shunt, lsb) {
-      const raw = Math.round((amps * shunt) / lsb);
+      if (!Number.isFinite(amps)) throw new RangeError('current must be finite');
+      if (!Number.isFinite(shunt) || shunt <= 0 || !Number.isFinite(lsb) || lsb <= 0) throw new RangeError('shunt and LSB must be positive finite numbers');
+      const raw = Math.round(amps / lsb);
       return Math.max(-32768, Math.min(32767, raw));
     },
     busRegister(volts) { return Math.round(volts / 0.004) << 3; },
     decodeShunt(raw) { return raw * 0.00001; },
     decodeBus(raw) { return ((raw >> 3) & 0xFFFF) * 0.004; },
     power(current, busVoltage) { return current * busVoltage; },
-    maxCurrent(shunt) { return 0.32 / shunt; }
+    maxCurrent(shunt) {
+      if (!Number.isFinite(shunt) || shunt <= 0) throw new RangeError('shunt must be a positive finite number');
+      return 0.32 / shunt;
+    }
   };
 
   // -------------------------------------------------------------------------

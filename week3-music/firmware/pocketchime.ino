@@ -34,6 +34,7 @@ struct Voice {
   uint16_t decay;
   uint16_t sustain;     // Q12 sustain level
   uint16_t release_t;
+  uint16_t release_start;
   uint8_t note;
   bool gate;
 };
@@ -56,6 +57,11 @@ static inline void dacWrite(uint8_t code) {
 }
 
 static inline uint16_t envelopeStep(Voice &v) {
+  if (!v.gate && (v.stage == STAGE_ATTACK || v.stage == STAGE_DECAY || v.stage == STAGE_SUSTAIN)) {
+    v.release_start = v.level;
+    v.stage = STAGE_RELEASE;
+    v.tick = 0;
+  }
   switch (v.stage) {
     case STAGE_ATTACK:
       v.tick++;
@@ -72,11 +78,10 @@ static inline uint16_t envelopeStep(Voice &v) {
     }
     case STAGE_SUSTAIN:
       v.level = v.sustain;
-      if (!v.gate) { v.stage = STAGE_RELEASE; v.tick = 0; }
       break;
     case STAGE_RELEASE: {
       v.tick++;
-      const uint32_t start = v.level;
+      const uint32_t start = v.release_start;
       const uint32_t fall = v.release_t ? (uint32_t)v.tick * start / v.release_t : start;
       v.level = (fall < start) ? (uint16_t)(start - fall) : 0;
       if (v.tick >= v.release_t) { v.stage = STAGE_IDLE; v.level = 0; }
@@ -151,6 +156,7 @@ static void noteOn(uint8_t key) {
   v.decay = 180;
   v.sustain = 2400;
   v.release_t = 320;
+  v.release_start = 0;
   v.note = key;
   v.gate = true;
   v.stage = STAGE_ATTACK;

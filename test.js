@@ -441,6 +441,23 @@ test('Week 3 firmware contains four voices, phase accumulators, ADSR, TRS matrix
   assert.match(s, /DAC_PINS\[8\]/);
 });
 
+test('Week 3 firmware release envelope starts once and decays linearly', () => {
+  const s = read('week3-music/firmware/pocketchime.ino');
+  assert.match(s, /uint16_t release_start;/);
+  assert.match(s, /!v\.gate[\s\S]{0,180}v\.release_start = v\.level;[\s\S]{0,120}v\.stage = STAGE_RELEASE/);
+  assert.match(s, /case STAGE_RELEASE:[\s\S]{0,180}const uint32_t start = v\.release_start;/);
+  assert.equal(s.includes('const uint32_t start = v.level;'), false, 'release must not restart from the decaying level every sample');
+  const releaseStart = 2400, releaseT = 320;
+  const at = tick => {
+    const fall = Math.floor(tick * releaseStart / releaseT);
+    return fall < releaseStart ? releaseStart - fall : 0;
+  };
+  assert.equal(at(1), 2393);
+  assert.equal(at(160), 1200);
+  assert.ok(at(319) > 0);
+  assert.equal(at(320), 0);
+});
+
 // ---------------------------------------------------------------------------
 // 6. Week 4: SSD1306 page buffer rendering, 5x7 font, 74HC595 scan.
 // ---------------------------------------------------------------------------
@@ -589,7 +606,7 @@ test('netlist.json: pin accurate 74HCxx pin maps and gate equations', () => {
   assert.ok(nl.flag_equations.CARRY.includes('borrow'));
 });
 
-test('BREADBOARD_GUIDE.md documents all eight ICs and the pin tables', () => {
+test('BREADBOARD_GUIDE.md documents all eight IC types and the pin tables', () => {
   const s = read('week5-logic/BREADBOARD_GUIDE.md');
   for (const ic of ['74HC283', '74HC86', '74HC08', '74HC32', '74HC153', '74HC161', '74HC14', '74HC02'])
     assert.ok(s.includes(ic), ic);
@@ -870,4 +887,35 @@ test('fabrication status warning prevents accidental upload of incomplete PCB co
   assert.match(readme, /PCB fabrication status: not fabrication-ready/);
   assert.match(readme, /Do not upload any PCB Gerber zip/);
   assert.match(readme, /weeks 3 and 4 currently emit no board-derived copper tracks/);
+});
+test('workbench pin browser exposes every netlist IC including U9', () => {
+  const app = read('app.js');
+  const nl = JSON.parse(read('week5-logic/netlist.json'));
+  const m = app.match(/\$\('icSelect'\)\.innerHTML = \[([^\]]+)\]/);
+  assert.ok(m, 'icSelect constant list found');
+  const uiIcs = [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
+  assert.deepEqual(uiIcs.slice().sort(), Object.keys(nl.integrated_circuits).sort());
+});
+
+test('index.html carries a restrictive content security policy', () => {
+  const html = read('index.html');
+  const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
+  assert.ok(m, 'CSP meta tag present');
+  const csp = m[1];
+  for (const needle of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"])
+    assert.ok(csp.includes(needle), needle);
+  assert.equal(csp.includes("script-src 'self' 'unsafe-inline'"), false, 'inline scripts stay blocked');
+});
+
+test('README hardware counts match the BOM and netlist evidence', () => {
+  const readme = read('README.md');
+  assert.match(readme, /seven 10K horizontal arms and nine 20K vertical legs/);
+  assert.match(readme, /two cascaded `74HC595` shift registers/);
+  assert.match(readme, /Nine 74HCxx DIP ICs/);
+  assert.equal(readme.includes('\n&\n'), false, 'no stray markdown ampersand line');
+  const w3 = parseCSV('week3-music/bom.csv');
+  assert.equal(Number(w3.find(r => r[0] === 'R1-R7')[3]), 7);
+  assert.equal(Number(w3.find(r => r[0] === 'R8-R16')[3]), 9);
+  const nl = JSON.parse(read('week5-logic/netlist.json'));
+  assert.equal(Object.keys(nl.integrated_circuits).length, 9);
 });

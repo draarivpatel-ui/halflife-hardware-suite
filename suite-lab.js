@@ -455,16 +455,26 @@
     busLSB: 0.004,
     pga8Range: 0.32,
     shuntPowerW: 0.25,
-    adcFullScale(shunt) { return this.pga8Range / shunt; },
-    ratedCurrent(shunt) { return Math.sqrt(this.shuntPowerW / shunt); }
+    adcFullScale(shunt) {
+      if (!Number.isFinite(shunt) || shunt <= 0) throw new RangeError('shunt must be a positive finite number');
+      return this.pga8Range / shunt;
+    },
+    ratedCurrent(shunt) {
+      if (!Number.isFinite(shunt) || shunt <= 0) throw new RangeError('shunt must be a positive finite number');
+      return Math.sqrt(this.shuntPowerW / shunt);
+    }
   };
 
   function inaSweep(opts) {
     const o = opts || {};
-    const shunt = o.shunt || INA.shunt;
+    const shunt = o.shunt === undefined ? INA.shunt : o.shunt;
     const vbus = o.vbus === undefined ? 5 : o.vbus;
-    const iMax = o.iMax || INA.adcFullScale(shunt);
-    const n = o.points || 65;
+    const iMax = o.iMax === undefined ? INA.adcFullScale(shunt) : o.iMax;
+    const n = o.points === undefined ? 65 : o.points;
+    if (!Number.isFinite(shunt) || shunt <= 0) throw new RangeError('shunt must be a positive finite number');
+    if (!Number.isFinite(vbus) || vbus < 0 || vbus > 32) throw new RangeError('bus voltage must be finite and inside 0..32 V');
+    if (!Number.isFinite(iMax) || iMax <= 0) throw new RangeError('sweep max current must be a positive finite number');
+    if (!Number.isInteger(n) || n < 2 || n > 4097) throw new RangeError('sweep point count must be an integer in 2..4097');
     const pts = [];
     for (let i = 0; i < n; i++) {
       const a = iMax * i / (n - 1);
@@ -474,7 +484,7 @@
         shuntMv: shuntV * 1000,
         shuntW: a * a * shunt,
         busW: a * vbus,
-        counts: Math.round(shuntV / INA.currentLSB),
+        counts: Math.round(a / INA.currentLSB),
         saturated: shuntV > INA.pga8Range
       });
     }
@@ -817,7 +827,7 @@
     });
     tryCheck('INA219 current register scaling', () => {
       const raw = S.BENCHRAIL.currentRegister(0.42, 0.1, 40e-6);
-      return { pass: raw === 1050, detail: raw + ' counts' };
+      return { pass: raw === 10500, detail: raw + ' counts' };
     });
     tryCheck('R-2R ladder LSB is 12.891 mV', () => {
       const codes = S.DAC.ladderCodes();

@@ -270,11 +270,27 @@ for (const v of [0, 3.3, 5, 12]) {
   });
 }
 test('INA219 current register is LSB scaled', () => {
-  assert.equal(S.BENCHRAIL.currentRegister(0.42, 0.1, 40e-6), 1050);
+  assert.equal(S.BENCHRAIL.currentRegister(0.42, 0.1, 40e-6), 10500);
+  assert.equal(S.BENCHRAIL.currentRegister(-0.42, 0.1, 40e-6), -10500);
 });
 test('INA219 current register clamps to int16 range', () => {
   assert.equal(S.BENCHRAIL.currentRegister(99, 0.1, 40e-6), 32767);
   assert.equal(S.BENCHRAIL.currentRegister(-99, 0.1, 40e-6), -32768);
+});
+test('INA219 register model rejects non-finite and non-positive inputs', () => {
+  for (const bad of [0, -0.1, NaN, Infinity, -Infinity]) {
+    assert.throws(() => S.BENCHRAIL.currentRegister(1, bad, 40e-6), RangeError);
+    assert.throws(() => S.BENCHRAIL.calibration(bad, 40e-6), RangeError);
+    assert.throws(() => S.BENCHRAIL.maxCurrent(bad), RangeError);
+    assert.throws(() => Lab.INA.adcFullScale(bad), RangeError);
+    assert.throws(() => Lab.INA.ratedCurrent(bad), RangeError);
+  }
+  for (const badLsb of [0, -40e-6, NaN, Infinity]) {
+    assert.throws(() => S.BENCHRAIL.currentRegister(1, 0.1, badLsb), RangeError);
+    assert.throws(() => S.BENCHRAIL.calibration(0.1, badLsb), RangeError);
+  }
+  assert.throws(() => S.BENCHRAIL.currentRegister(NaN, 0.1, 40e-6), RangeError);
+  assert.throws(() => S.BENCHRAIL.currentRegister(Infinity, 0.1, 40e-6), RangeError);
 });
 test('INA219 power is current times bus voltage', () => {
   assert.equal(S.BENCHRAIL.power(2, 5), 10);
@@ -307,11 +323,17 @@ test('INA219 sweep flags saturation past the 320 mV PGA/8 range', () => {
 });
 test('INA219 sweep counts track 40 uA LSB', () => {
   const sw = Lab.inaSweep({ iMax: 3.2, points: 33 });
-  for (const p of sw.points) assert.equal(p.counts, Math.round(p.shuntMv / 0.04));
+  for (const p of sw.points) assert.equal(p.counts, Math.round(p.a / 40e-6));
 });
 test('INA219 sweep dissipation is I squared R', () => {
   const sw = Lab.inaSweep({ iMax: 3.2, points: 9 });
   for (const p of sw.points) assert.ok(Math.abs(p.shuntW - p.a * p.a * 0.1) < 1e-12);
+});
+test('INA219 sweep rejects nonphysical or unbounded options', () => {
+  for (const bad of [0, -0.1, NaN, Infinity]) assert.throws(() => Lab.inaSweep({ shunt: bad }), RangeError);
+  for (const bad of [-0.1, 0, NaN, Infinity]) assert.throws(() => Lab.inaSweep({ iMax: bad }), RangeError);
+  for (const bad of [-1, 33, NaN, Infinity]) assert.throws(() => Lab.inaSweep({ vbus: bad }), RangeError);
+  for (const bad of [0, 1, 1.5, 4098, NaN, Infinity]) assert.throws(() => Lab.inaSweep({ points: bad }), RangeError);
 });
 
 // ---------------------------------------------------------------------------
@@ -729,5 +751,5 @@ test('style.css exposes keyboard focus and print cleanup rules', () => {
 });
 
 test('README test count matches the verified harness total', () => {
-  assert.match(read('README.md'), /runs 556 tests with thousands of individual assertions/);
+  assert.match(read('README.md'), /runs 562 tests with thousands of individual assertions/);
 });

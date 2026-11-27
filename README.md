@@ -64,7 +64,7 @@ The `.kicad_pro` declares three net classes: Default (0.20 mm clearance / 0.25 m
 
 ### Week 3: `week3-music/` PocketChime-R2R
 
-An 8-bit voltage-mode R-2R ladder built from eight 10K horizontal arms and eight 20K vertical legs (seven legs plus a 20K termination), all 0603 1%. An `RP2040-Zero` drives the eight GPIO bits as one bus write; a `MCP6002-I/SN` rail-to-rail dual op amp buffers the ladder into a 3.5 mm TRS jack. Twelve tactile switches form a 3x4 chromatic key matrix.
+An 8-bit voltage-mode R-2R ladder built from seven 10K horizontal arms and nine 20K vertical legs (eight bit legs plus a 20K termination), all 0603 1%. An `RP2040-Zero` drives the eight GPIO bits as one bus write; a `MCP6002-I/SN` rail-to-rail dual op amp buffers the ladder into a 3.5 mm TRS jack. Twelve tactile switches form a 3x4 chromatic key matrix.
 
 `firmware/pocketchime.ino` implements four phase-accumulator DDS voices (pulse, triangle, saw, square) and a four-stage ADSR running in a 22050 Hz repeating-timer ISR. The phase increment is `f * 2^32 / sample_rate`; the bus write is a masked GPIO operation.
 
@@ -72,13 +72,13 @@ The workbench solves the ladder by Gaussian elimination on the eight-node Kirchh
 
 ### Week 4: `week4-display/` GlyphMatrix-128
 
-Two 128x64 SSD1306 OLED modules on hardware I2C at 0x3C and 0x3D, plus an 8x8 LED matrix driven by a `74HC595` shift register. `firmware/glyphmatrix.ino` contains a complete SSD1306 init sequence, a 1 KiB page-buffer renderer, a 5x7 bitmap font, and a timer-multiplexed row scan with output blanking during the shift to prevent ghosting.
+Two 128x64 SSD1306 OLED modules on hardware I2C at 0x3C and 0x3D, plus an 8x8 LED matrix driven by two cascaded `74HC595` shift registers. `firmware/glyphmatrix.ino` contains a complete SSD1306 init sequence, a 1 KiB page-buffer renderer, a 5x7 bitmap font, and a timer-multiplexed row scan with output blanking during the shift to prevent ghosting.
 
 `font5x7_data.h` carries all 96 printable ASCII glyphs; `font5x7.js` and the root `suite_font.js` carry the full 256-glyph table for the browser simulator. No display library is used.
 
 ### Week 5: `week5-logic/` DiscreteALU-74HC
 
-Eight 74HCxx DIP ICs on two 830-point breadboards. A `74HC283` full adder, `74HC86` XOR B-inversion stage, `74HC08` AND, `74HC32` OR, `74HC153` dual 4:1 output mux, `74HC161` step counter, `74HC14` Schmitt debounce, and `74HC02` NOR zero detector. Subtraction uses the two's complement trick: `SUB` drives all four XOR inputs and the adder CIN, so `A + (B XOR SUB) + SUB` equals `A - B`.
+Nine 74HCxx DIP ICs on two 830-point breadboards. A `74HC283` full adder, `74HC86` XOR B-inversion stage, `74HC08` AND, `74HC32` OR, `74HC153` dual 4:1 output mux, `74HC161` step counter, `74HC14` Schmitt debounce, and `74HC02` NOR zero detector. Subtraction uses the two's complement trick: `SUB` drives all four XOR inputs and the adder CIN, so `A + (B XOR SUB) + SUB` equals `A - B`.
 
 `netlist.json` records every physical DIP pin. The 74HC283 pin map was checked against the NXP datasheet Fig 5 (pin configuration), where pin 1 is S2, pin 7 is CIN, pin 9 is COUT, and pin 16 is VCC. `BREADBOARD_GUIDE.md` gives the gate maps, opcode table, flag equations, placement, and a seven-step power-up check. `alu.js` is a gate-level evaluator shared by the Node tests and the browser prover.
 
@@ -97,7 +97,7 @@ Eight 74HCxx DIP ICs on two 830-point breadboards. A `74HC283` full adder, `74HC
 
 ## Verification
 
-`node --test` runs 556 tests with thousands of individual assertions:
+`node --test` runs 562 tests with thousands of individual assertions:
 
 * KiCad 8 `(version 20240108)` PCB and `(version 20231120)` schematic headers, balanced S-expression parentheses, all nine required layers, net classes, routed copper, pads, courtyards, and four M2.5 holes per board.
 * RS-274X `G04`, `%FSLAX46Y46*%`, `%MOMM*%`, aperture definitions, and a terminating `M02*` on all 27 Gerber plots; Excellon `M48`, `FMAT,2`, tool table, `G90`, `G05`, coordinate records, and `M30` on all three drill files.
@@ -129,7 +129,6 @@ week5-logic/  netlist.json  BREADBOARD_GUIDE.md  alu.js  bom.csv
 
 * All PCBs are 2 layer, 1.6 mm FR4, 0.035 mm copper, ENIG finish, green mask, with a 1.51 mm FR4 dielectric core.
 * Gerbers use 4.6 format, millimetres, Gerber X2 `%TF.FileFunction` and `%TF.FilePolarity` attributes, and 4.4 metric drill coordinates.
-&
 * BOM prices are single-unit catalog prices captured for this build. They exclude shipping and customs, which Half Life does not cover.
 * Week 2 prints without supports. Allow a 0.2 mm bore clearance on the M2.5 hinge.
 * Week 5 uses a current-limited 5 V bench supply and expects under 20 mA idle draw. Tie every unused CMOS input to a defined rail.
