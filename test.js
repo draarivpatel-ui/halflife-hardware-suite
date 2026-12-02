@@ -887,6 +887,13 @@ test('fabrication status warning prevents accidental upload of incomplete PCB co
   assert.match(readme, /PCB fabrication status: not fabrication-ready/);
   assert.match(readme, /Do not upload any PCB Gerber zip/);
   assert.match(readme, /weeks 3 and 4 currently emit no board-derived copper tracks/);
+  const html = read('index.html');
+  assert.match(html, /class="fab-warning"/);
+  assert.match(html, /PCB fabrication status: not fabrication-ready/);
+  assert.match(html, /Do not upload any PCB Gerber zip/);
+  assert.match(html, /reference artifacts only/);
+  const app = read('app.js');
+  assert.ok((app.match(/reference only/g) || []).length >= 5, 'every copper and drill download link is marked reference only');
 });
 test('workbench pin browser exposes every netlist IC including U9', () => {
   const app = read('app.js');

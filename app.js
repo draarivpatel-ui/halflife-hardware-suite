@@ -203,8 +203,8 @@
       ['week1-pcb/benchrail_ina.kicad_sch', 'KiCad 8 schematic'],
       ['week1-pcb/benchrail_ina.kicad_pcb', 'KiCad 8 PCB'],
       ['week1-pcb/benchrail_ina.kicad_pro', 'net classes'],
-      ['week1-pcb/gerbers/benchrail_ina-F_Cu.gbr', 'F.Cu RS-274X'],
-      ['week1-pcb/gerbers/benchrail_ina.drl', 'Excellon drill'],
+      ['week1-pcb/gerbers/benchrail_ina-F_Cu.gbr', 'F.Cu RS-274X, reference only'],
+      ['week1-pcb/gerbers/benchrail_ina.drl', 'Excellon drill, reference only'],
       ['week1-pcb/bom.csv', 'BOM $6.90']
     ].map(([p, n]) => `<a href="${p}" target="_blank" rel="noopener">${esc(n)} &#8599;</a>`).join('');
   }
@@ -550,8 +550,8 @@
       $('w3Files').innerHTML = [
         ['week3-music/pocketchime.kicad_pcb', 'KiCad 8 PCB'],
         ['week3-music/firmware/pocketchime.ino', 'DDS + ADSR firmware'],
-        ['week3-music/gerbers/pocketchime-F_Cu.gbr', 'F.Cu RS-274X'],
-        ['week3-music/gerbers/pocketchime.drl', 'Excellon drill'],
+        ['week3-music/gerbers/pocketchime-F_Cu.gbr', 'F.Cu RS-274X, reference only'],
+        ['week3-music/gerbers/pocketchime.drl', 'Excellon drill, reference only'],
         ['week3-music/bom.csv', 'BOM $12.19']
       ].map(([p, n]) => `<a href="${p}" target="_blank" rel="noopener">${esc(n)} &#8599;</a>`).join('');
       audioState('no AudioContext created');
@@ -670,7 +670,7 @@
         ['week4-display/firmware/glyphmatrix.ino', 'I2C + scan firmware'],
         ['week4-display/firmware/font5x7_data.h', '5x7 font header'],
         ['week4-display/font5x7.js', 'font table'],
-        ['week4-display/gerbers/glyphmatrix-F_Cu.gbr', 'F.Cu RS-274X'],
+        ['week4-display/gerbers/glyphmatrix-F_Cu.gbr', 'F.Cu RS-274X, reference only'],
         ['week4-display/bom.csv', 'BOM $18.56']
       ].map(([p, n]) => `<a href="${p}" target="_blank" rel="noopener">${esc(n)} &#8599;</a>`).join('');
       setInterval(() => {
