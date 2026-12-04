@@ -2,7 +2,9 @@
 
 Five hardware design studies built for [Hack Club Half Life](https://halflife.hackclub.com/) and the parametric CAD practice of [Hack Club Atlantis](https://atlantis.hackclub.com/), plus a zero-dependency browser workbench that inspects all five. Everything is checked in as source, fabrication output, firmware, and repeatable tests. No build step, no package manager, no external assets.
 
-Live workbench: <https://aariv.xyz/halflife-hardware-suite/>
+**Live workbench:** <https://aariv.xyz/halflife-hardware-suite/>
+
+**Devpost submission copy:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
 
 > **PCB fabrication status: not fabrication-ready.** A static audit on 2026-11-25 found incomplete copper connectivity in the week 1, 3, and 4 PCB sources. It also confirmed that weeks 3 and 4 currently emit no board-derived copper tracks in their copper Gerbers because the generator falls back to synthetic pad grids when no exact board capture is passed. Do not upload any PCB Gerber zip until the boards are rerouted, the copper plots are regenerated from real board geometry, and both are independently revalidated.
 Repository: <https://github.com/draarivpatel-ui/halflife-hardware-suite>
