@@ -11,7 +11,9 @@ Five hardware design studies become one zero dependency browser workbench: PCB c
 
 ## 60-second judge demo script
 
-**0 to 8 seconds - PCB tab.** Open the live workbench on **BenchRail-INA**. Start with the visible warning: the PCB artifacts are reference material, not fabrication-ready uploads. In the **LIVE LAYER INSPECTOR**, toggle copper and silkscreen layers, then move **Load current** and **Bus voltage** to update the INA219 telemetry model.
+**30-second fast path.** Press **Run 30s Judge Demo** at the top of the workbench. One click drives the live INA219, R-2R ladder, display scan, exhaustive ALU vectors, and suite audit in the browser, then reports real computed power, voltage, vector counts, BOM arithmetic, and the proof digest in the accessible proof card. Use the timed path below when a full minute is available.
+
+**0 to 8 seconds - Fast proof and PCB tab.** If time is short, press **Run 30s Judge Demo** first; otherwise open the live workbench on **BenchRail-INA**. Start with the visible warning: the PCB artifacts are reference material, not fabrication-ready uploads. In the **LIVE LAYER INSPECTOR**, toggle copper and silkscreen layers, then move **Load current** and **Bus voltage** to update the INA219 telemetry model.
 
 **8 to 17 seconds - CAD tab.** Click **CAD / HelicalDesk**. Use **Part selector**, **Shaded / Wireframe**, **Spin: ON**, and **Reset view**. The turntable parses the checked-in ASCII STL geometry and reports half-edge pairing, connected components, signed volume, and normal agreement.
 

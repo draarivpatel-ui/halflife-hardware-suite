@@ -34,6 +34,24 @@
   </div>
 </header>
 
+<section class="judge-hero" aria-labelledby="judgeHeroTitle">
+  <div class="judge-copy">
+    <p class="judge-kicker">JUDGE FAST PATH</p>
+    <h2 id="judgeHeroTitle">Proof before prose.</h2>
+    <p class="problem-statement">Hardware judges and funders lose hours checking claims buried in Gerbers, STL files, firmware, and BOMs; this workbench recomputes the electrical, geometric, cost, and logic evidence live in the browser.</p>
+  </div>
+  <div class="judge-action-card">
+    <div class="btn-row judge-actions">
+      <button class="btn primary judge-run" id="judgeDemoRun" type="button">Run 30s Judge Demo</button>
+    </div>
+    <div class="judge-proof" id="judgeProof" role="status" aria-live="polite" aria-atomic="true">
+      <strong id="judgeProofTitle">Ready for a live evidence pass.</strong>
+      <span id="judgeProofSummary">The run drives the same INA219, R-2R, display-scan, ALU, and audit models used by the six tabs.</span>
+      <ul id="judgeProofList"></ul>
+    </div>
+  </div>
+</section>
+
 <nav class="tabs" role="tablist" aria-label="Week tabs">
   <button class="tab active" role="tab" aria-selected="true" data-tab="w1"><span class="tab-num">01</span><span>PCB</span><small>BenchRail-INA</small></button>
   <button class="tab" role="tab" aria-selected="false" data-tab="w2"><span class="tab-num">02</span><span>CAD</span><small>HelicalDesk</small></button>
